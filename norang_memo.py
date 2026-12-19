@@ -29,7 +29,7 @@ from gi.repository import Gdk, GdkX11, Gio, GLib, Gtk, Pango  # noqa: E402
 APP_ID = "io.github.norangmemo.NorangMemo"
 PROG = "norang-memo"
 APP_NAME = "노랑메모"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 DATA_DIR = os.path.join(GLib.get_user_data_dir(), PROG)
 DATA_FILE = os.path.join(DATA_DIR, "memos.json")
@@ -146,7 +146,7 @@ class Store:
 
     def __init__(self):
         self.notes, self.trash = [], []
-        self.settings = {"pro": False, "opacity": 80, "look": LOOK}
+        self.settings = {"opacity": 80, "look": LOOK}
         self.first_run = not (os.path.exists(DATA_FILE) or os.path.exists(DATA_FILE + ".bak"))
         self._timer = 0
         for path in (DATA_FILE, DATA_FILE + ".bak"):
@@ -767,8 +767,7 @@ class Memo(Gtk.ApplicationWindow):
         ctx = self.frame.get_style_context()
         for key in COLORS:
             ctx.remove_class("c-" + key)
-        # 무료일 때는 고른 색을 기억만 하고 노란색으로 보여 준다.
-        key = self.note["color"] if self.app.pro else "yellow"
+        key = self.note["color"]
         ctx.add_class("c-" + (key if key in COLORS else "yellow"))
 
     def set_color(self, key):
@@ -863,19 +862,17 @@ class Memo(Gtk.ApplicationWindow):
             menu.show_all()
 
     def _kind_chosen(self, item, kind):
-        if item.get_active() and (kind == "text" or self.app.need_pro(self)):
+        if item.get_active():
             GLib.idle_add(self.set_kind, kind)
 
     def build_menu(self):
-        app, pro, menu = self.app, self.app.pro, Gtk.Menu()
-        lock = "" if pro else "  (유료)"
+        app, menu = self.app, Gtk.Menu()
         sep = lambda m=menu: m.append(Gtk.SeparatorMenuItem())  # noqa: E731
 
         self._item(menu, "새 메모", lambda *_: app.add_note(near=self))
-        self._item(menu, "새 명령어 메모" + lock,
-                   lambda *_: app.need_pro(self) and app.add_note("command", near=self))
+        self._item(menu, "새 명령어 메모", lambda *_: app.add_note("command", near=self))
         it, sub, group = Gtk.MenuItem(label="메모 종류 바꾸기"), Gtk.Menu(), None
-        for kind, name in (("text", "기본 메모"), ("command", "명령어 메모" + lock)):
+        for kind, name in (("text", "기본 메모"), ("command", "명령어 메모")):
             r = Gtk.RadioMenuItem.new_with_label_from_widget(group, name)
             group = group or r
             r.set_active(self.note["kind"] == kind)
@@ -887,18 +884,15 @@ class Memo(Gtk.ApplicationWindow):
         self._item(menu, "펼치기" if self.note["folded"] else "접기",
                    lambda *_: self.toggle_fold())
         self._check(menu, "항상 위", self.note["top"], self.set_top)
-        if pro:
-            it, sub, group = Gtk.MenuItem(label="색 바꾸기"), Gtk.Menu(), None
-            for key, (name, *_c) in COLORS.items():
-                r = Gtk.RadioMenuItem.new_with_label_from_widget(group, name)
-                group = group or r
-                r.set_active(self.note["color"] == key)
-                r.connect("toggled", lambda w, k=key: w.get_active() and self.set_color(k))
-                sub.append(r)
-            it.set_submenu(sub)
-            menu.append(it)
-        else:
-            self._item(menu, "색 바꾸기" + lock, lambda *_: app.need_pro(self))
+        it, sub, group = Gtk.MenuItem(label="색 바꾸기"), Gtk.Menu(), None
+        for key, (name, *_c) in COLORS.items():
+            r = Gtk.RadioMenuItem.new_with_label_from_widget(group, name)
+            group = group or r
+            r.set_active(self.note["color"] == key)
+            r.connect("toggled", lambda w, k=key: w.get_active() and self.set_color(k))
+            sub.append(r)
+        it.set_submenu(sub)
+        menu.append(it)
         sep()
         self._item(menu, "닫기 (지워지지 않아요)", lambda *_: self.close_memo())
         self._item(menu, "닫은 메모 모두 열기", lambda *_: app.show_all_memos(),
@@ -920,7 +914,6 @@ class Memo(Gtk.ApplicationWindow):
         self._check(sub, "컴퓨터 켜면 자동으로 열기", os.path.exists(AUTOSTART), app.set_autostart)
         if Shortcut.available():
             self._check(sub, "Super+K로 전부 숨기기/꺼내기", Shortcut.is_on(), Shortcut.set)
-        self._check(sub, "유료 기능 미리 써보기 (테스트용)", pro, app.set_pro)
         it.set_submenu(sub)
         menu.append(it)
         self._item(menu, f"{APP_NAME} 끝내기", lambda *_: app.quit_all())
@@ -971,10 +964,6 @@ class App(Gtk.Application):
                            ("new", "새 메모를 만든다"),
                            ("autostart", "로그인할 때 조용히 켠다")):
             self.add_main_option(name, 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE, text, None)
-
-    @property
-    def pro(self):
-        return bool(self.store.settings.get("pro"))
 
     def do_startup(self):
         Gtk.Application.do_startup(self)
@@ -1086,12 +1075,6 @@ class App(Gtk.Application):
         self._load_css()
         self.store.save_soon()
 
-    def set_pro(self, on):
-        self.store.settings["pro"] = on
-        for m in self.memos:
-            m.apply_color()
-        self.store.save_soon()
-
     def set_autostart(self, on):
         if on:
             os.makedirs(os.path.dirname(AUTOSTART), exist_ok=True)
@@ -1100,14 +1083,6 @@ class App(Gtk.Application):
                         f"Exec={PROG} --autostart\nIcon={PROG}\nTerminal=false\n")
         elif os.path.exists(AUTOSTART):
             os.remove(AUTOSTART)
-
-    def need_pro(self, parent):
-        if self.pro:
-            return True
-        self._dialog(parent, Gtk.ButtonsType.OK, "유료 버전에 들어갈 기능이에요",
-                     "지금은 시험판이라 메뉴의 설정 → ‘유료 기능 미리 써보기’를 켜면 "
-                     "바로 써볼 수 있어요.")
-        return False
 
     def confirm(self, parent, title, text, yes):
         return self._dialog(parent, Gtk.ButtonsType.NONE, title, text,
