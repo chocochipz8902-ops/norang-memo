@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Name=노랑메모
+Name[en]=Norang Memo
+Comment=접었다 펼 수 있는 바탕화면 메모지
+Comment[en]=Sticky notes that fold
+Exec=norang-memo
+Icon=norang-memo
+Terminal=false
+Categories=GTK;Utility;
+Keywords=memo;note;sticky;postit;메모;메모장;포스트잇;
+StartupWMClass=norang-memo
+Actions=new;toggle;
+
+[Desktop Action new]
+Name=새 메모
+Name[en]=New note
+Exec=norang-memo --new
+
+[Desktop Action toggle]
+Name=전부 숨기기/꺼내기
+Name[en]=Hide or show all
+Exec=norang-memo --toggle
