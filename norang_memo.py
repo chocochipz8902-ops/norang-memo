@@ -156,6 +156,7 @@ class Store:
                 self.notes = [self._fill_in(n) for n in data["notes"]]
                 self.trash = [self._fill_in(n) for n in data.get("trash", [])]
                 self.settings.update({"look": 1, **data.get("settings", {})})
+                self.settings.pop("pro", None)
                 self._shrink_old()
                 break
             except FileNotFoundError:
@@ -944,7 +945,8 @@ class Shortcut:
         item = Gio.Settings.new_with_path(cls.BASE + ".custom-keybinding", cls.PATH)
         if on:
             item.set_string("name", f"{APP_NAME} 전부 숨기기/꺼내기")
-            item.set_string("command", f"{PROG} --toggle")
+            exe = "/snap/bin/" + PROG if os.environ.get("SNAP") else PROG
+            item.set_string("command", f"{exe} --toggle")
             item.set_string("binding", cls.KEY)
             paths.append(cls.PATH)
         base.set_strv("custom-keybindings", paths)

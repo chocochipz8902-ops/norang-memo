@@ -20,6 +20,14 @@
 
 ## 설치 파일 만들기
 
+스냅 스토어용 (`snap/snapcraft.yaml`):
+
+```bash
+snapcraft pack
+```
+
+우분투 설치 파일(.deb):
+
 ```bash
 ./build.sh
 sudo apt install ./pkg/norang-memo_0.3.0_all.deb
@@ -40,7 +48,7 @@ sudo apt install ./pkg/norang-memo_0.3.0_all.deb
 | 닫기 (지워지지 않음) | `Ctrl` + `W` |
 | 되돌리기 / 다시 하기 | `Ctrl` + `Z` / `Ctrl` + `Shift` + `Z` |
 
-메모는 내 컴퓨터의 `~/.local/share/norang-memo/memos.json`에만 저장돼요.
+메모는 내 컴퓨터에만 저장돼요. 스냅 버전은 `~/snap/norang-memo/current/.local/share/norang-memo/memos.json`, .deb 버전은 `~/.local/share/norang-memo/memos.json`에 있어요.
 
 ## 파일 안내
 
@@ -50,3 +58,4 @@ sudo apt install ./pkg/norang-memo_0.3.0_all.deb
 | `norang-memo.desktop` | 앱 목록에 보이는 이름과 아이콘 정보 |
 | `norang-memo.svg` | 앱 아이콘 |
 | `build.sh` | 설치 파일(.deb) 만들기 |
+| `snap/` | 스냅 스토어용 포장 설정과 메뉴 아이콘 |

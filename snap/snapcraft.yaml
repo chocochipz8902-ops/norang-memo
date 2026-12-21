@@ -1,0 +1,50 @@
+name: norang-memo
+title: 노랑메모 (Norang Memo)
+base: core24
+version: '0.3.0'
+summary: Small, rounded sticky notes that fold with a double click
+description: |
+  노랑메모는 우분투 바탕화면에 붙여 쓰는 작고 둥근 메모지예요.
+
+  - 빈 곳을 더블클릭하면 한 줄로 접히고, 다시 더블클릭하면 펼쳐져요.
+  - 다른 창에 가려지지 않게 항상 위에 띄워 둘 수 있어요.
+  - 바탕이 비치는 정도를 네 단계로 고를 수 있어요.
+  - 명령어 메모: 영어단어장처럼 왼쪽에 명령어, 오른쪽에 뜻을 적고 한 번에 복사해요.
+  - 메모 색 여섯 가지, 자동 저장, Super+K로 전부 숨기기/꺼내기.
+
+  Norang Memo puts small, rounded sticky notes on your desktop. Double-click an
+  empty spot to fold a note into one line, and again to unfold it. Notes can stay
+  on top, be see-through, and save themselves. A two-column "command memo" keeps
+  frequently used terminal commands one click away from the clipboard.
+
+  Works best on Ubuntu with GNOME. Notes are stored only on your computer.
+grade: stable
+website: https://github.com/chocochipz8902-ops/norang-memo
+source-code: https://github.com/chocochipz8902-ops/norang-memo
+issues: https://github.com/chocochipz8902-ops/norang-memo/issues
+contact: https://github.com/chocochipz8902-ops/norang-memo/issues
+confinement: strict
+
+apps:
+  norang-memo:
+    command: bin/norang-memo
+    extensions: [gnome]
+    # "컴퓨터 켜면 자동으로 열기"를 켜면 앱이 이 이름의 파일을 만든다
+    autostart: norang-memo.desktop
+
+parts:
+  norang-memo:
+    plugin: dump
+    source: .
+    organize:
+      norang_memo.py: bin/norang-memo
+    stage:
+      - bin/norang-memo
+  # Super+K 단축키를 넣을 때 쓰는 우분투 설정 정보(스키마)
+  shortcut-schema:
+    plugin: nil
+    stage-packages:
+      - gnome-settings-daemon-common
+    stage:
+      - usr/share/glib-2.0/schemas/org.gnome.settings-daemon.plugins.media-keys.gschema.xml
+      - usr/share/glib-2.0/schemas/org.gnome.settings-daemon.enums.xml

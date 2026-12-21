@@ -1,3 +1,7 @@
 pkg/
 __pycache__/
 *.pyc
+*.snap
+parts/
+stage/
+prime/
