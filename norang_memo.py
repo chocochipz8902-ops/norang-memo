@@ -29,7 +29,7 @@ from gi.repository import Gdk, GdkX11, Gio, GLib, Gtk, Pango  # noqa: E402
 APP_ID = "io.github.norangmemo.NorangMemo"
 PROG = "norang-memo"
 APP_NAME = "노랑메모"
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 
 DATA_DIR = os.path.join(GLib.get_user_data_dir(), PROG)
 DATA_FILE = os.path.join(DATA_DIR, "memos.json")
@@ -790,6 +790,9 @@ class Memo(Gtk.ApplicationWindow):
             self.minimized = False
         if not self.get_visible():
             self._restore_place()
+            # Super+H로 내려 둔 채 숨겨진 창이 내려간 상태 그대로 다시 나오지 않게 한다.
+            self.deiconify()
+            self.minimized = False
             # 쓰고 있던 창의 커서를 뺏지 않는다.
             self.set_focus_on_map(focus)
             # 꺼낼 때마다 "앱이 준비되었습니다" 알림이 뜨는 것을 막는다.
@@ -797,6 +800,9 @@ class Memo(Gtk.ApplicationWindow):
             self.show()
             self.set_focus_on_map(True)
             GLib.timeout_add(800, lambda: self.set_skip_taskbar_hint(False) or False)
+        win = self.get_window()
+        if win and win.get_state() & Gdk.WindowState.ICONIFIED:
+            self.deiconify()
         self.set_keep_above(self.note["top"])
         if focus:
             self.present_with_time(GdkX11.x11_get_server_time(self.get_window()))
@@ -1034,11 +1040,13 @@ class App(Gtk.Application):
         self.store.save_soon()
 
     def toggle_all(self):
-        """하나라도 최소화돼 있으면 꺼내고, 아니면 숨긴다. 따로 닫은 메모는 건드리지 않는다."""
+        """화면에 보이는 메모가 하나라도 있으면 전부 숨기고, 하나도 없으면 전부 꺼낸다.
+        Super+H로 내려 둔 메모가 있어도 첫 번째 누름은 언제나 숨기기다.
+        따로 닫은 메모는 건드리지 않는다."""
         mine = [m for m in self.memos if not m.note["closed"]]
         if not mine:
             self.show_all_memos()
-        elif all(m.get_visible() and not m.minimized for m in mine):
+        elif any(m.get_visible() and not m.minimized for m in mine):
             for m in mine:
                 m.hide()
         else:

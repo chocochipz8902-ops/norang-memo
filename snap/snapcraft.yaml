@@ -1,7 +1,7 @@
 name: norang-memo
 title: 노랑메모 (Norang Memo)
 base: core24
-version: '0.3.0'
+version: '0.3.1'
 summary: Small, rounded sticky notes that fold with a double click
 description: |
   노랑메모는 우분투 바탕화면에 붙여 쓰는 작고 둥근 메모지예요.
@@ -25,10 +25,20 @@ issues: https://github.com/chocochipz8902-ops/norang-memo/issues
 contact: https://github.com/chocochipz8902-ops/norang-memo/issues
 confinement: strict
 
+# 앱이 한 번만 켜지게 자기 이름(앱 ID)을 세션 버스에 등록하는 데 필요하다.
+# 이게 없으면 우분투의 AppArmor가 등록을 막아 앱이 아예 켜지지 않고,
+# Super+K(--toggle)도 이미 켜진 앱에 말을 걸 수 없다.
+slots:
+  norang-memo-dbus:
+    interface: dbus
+    bus: session
+    name: io.github.norangmemo.NorangMemo
+
 apps:
   norang-memo:
     command: bin/norang-memo
     extensions: [gnome]
+    slots: [norang-memo-dbus]
     # "컴퓨터 켜면 자동으로 열기"를 켜면 앱이 이 이름의 파일을 만든다
     autostart: norang-memo.desktop
 
