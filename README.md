@@ -19,6 +19,17 @@
 
 지금은 모든 기능을 무료로 쓸 수 있어요.
 
+## 내려받아 설치하기 (우분투 24.04)
+
+1. 이 저장소의 `download` 폴더에서 `norang-memo_0.3.1_amd64.snap`을 누르고, 오른쪽 위 다운로드 버튼(아래 화살표)을 눌러요.
+2. 터미널(`Ctrl` + `Alt` + `T`)에서:
+
+```bash
+sudo snap install --dangerous "$(xdg-user-dir DOWNLOAD)/norang-memo_0.3.1_amd64.snap"
+```
+
+3. 메모를 오른쪽 클릭 → **설정**에서 "컴퓨터 켜면 자동으로 열기"와 "Super+K로 전부 숨기기/꺼내기"를 켜요. 처음에는 둘 다 꺼져 있어요.
+
 ## 설치 파일 만들기
 
 스냅 스토어용 (`snap/snapcraft.yaml`):

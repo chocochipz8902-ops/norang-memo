@@ -5,3 +5,6 @@ __pycache__/
 parts/
 stage/
 prime/
+
+# 내려받기용으로 올리는 설치 파일은 남긴다
+!download/*.snap
